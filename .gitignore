@@ -6,11 +6,13 @@ data/sra_run_table.csv
 results/qc/*_fastqc.html
 results/qc/*_fastqc.zip
 .snakemake/
-data/batches/
 scripts/download_batch.sh
 SRR7426788.resources.txt
 results/qc/batch_*
 results/qc/multiqc_data
 results/qc/qc_flags.txt
 results/counts/pilot
-results/qc/qc_flags.txt
+results/qc/all_samples/multiqc_data
+.Rproj.user/
+.RData
+.Rhistory
