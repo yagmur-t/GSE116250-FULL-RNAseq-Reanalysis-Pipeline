@@ -30,16 +30,14 @@ on an Illumina HiSeq 2500.
 
 ## Current status
 
-**In progress.** As of 16 November 2026, 36 of 64 samples have been
-processed through alignment, sorting, and indexing across the first
-six processing batches. All 36 sorted BAMs passed basic integrity
-checks. Alignment rates and mitochondrial read fractions were
-reviewed for each batch.
+**Upstream processing and gene counting are complete.** All 64 samples
+have been aligned to GRCh38, sorted, indexed, and counted with
+featureCounts using Ensembl release 115. All sorted BAMs passed
+basic integrity checks.
 
-A four-sample pilot tested reverse-stranded gene counting with
-featureCounts and Ensembl release 115. It confirmed that both
-nuclear and mitochondrial genes receive counts.
+The cohort-wide MultiQC report, alignment summaries, mitochondrial
+read fractions, and gene assignment summaries have been reviewed.
+Gene assignment ranged from 73.65–79.25% of input reads.
 
-Next steps are to process the remaining samples, review quality
-metrics across the full cohort, and generate the complete gene
-count matrix before starting differential expression analysis.
+Next steps are sample-metadata validation, exploratory analysis,
+and differential expression analysis in RStudio.
