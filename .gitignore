@@ -16,3 +16,4 @@ results/qc/all_samples/multiqc_data
 .Rproj.user/
 .RData
 .Rhistory
+results/r_objects

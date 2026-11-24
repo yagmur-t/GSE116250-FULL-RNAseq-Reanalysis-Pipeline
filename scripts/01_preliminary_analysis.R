@@ -1,5 +1,7 @@
 # Preliminary Analysis & Matrix Preparation
 
+library(DESeq2)
+
 # Read the counts matrix
 counts_raw <- read.delim(
   "results/counts/featurecounts_matrix.txt",
@@ -98,7 +100,7 @@ mt_rows <- sapply(
 # Count number of genes that got identified as mitochondrial
 sum(mt_rows)
 
-# Select mitochondrial genes from the numeric count matrix
+# Mitochondrial counts matrix
 mitochondrial_counts <- count_matrix[
   mt_rows,
   ,
@@ -106,3 +108,37 @@ mitochondrial_counts <- count_matrix[
 ]
 
 dim(mitochondrial_counts)
+
+# Nuclear gene count matrix
+nuclear_counts <- count_matrix[
+  !mt_rows,
+  ,
+  drop = FALSE
+]
+
+dim(nuclear_counts)
+
+# Create DESeq2 Data Object
+dds <- DESeqDataSetFromMatrix(
+  countData = nuclear_counts,
+  colData = metadata,
+  design = ~ age + sex + condition
+)
+
+# Count genes with zero reads across all samples
+gene_totals <- rowSums(counts(dds))
+sum(gene_totals == 0)
+
+# Count samples with at least 10 counts for each gene
+samples_with_min_count <- rowSums(counts(dds) >= 10)
+
+# Identify genes that meet the 10 count threshold in at least 13 samples
+keep_low_count_filter <- samples_with_min_count >= 13
+
+# Count how many genes would remain
+sum(keep_low_count_filter)
+
+# Keep genes that have at least 10 counts in at least 13 samples
+dds <- dds[keep_low_count_filter, ]
+
+dim(dds)
