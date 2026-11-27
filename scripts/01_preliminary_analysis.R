@@ -142,3 +142,20 @@ sum(keep_low_count_filter)
 dds <- dds[keep_low_count_filter, ]
 
 dim(dds)
+
+# Size factor estimation with kept genes
+dds <- estimateSizeFactors(dds)
+summary(sizeFactors(dds))
+
+# Directory for saved R objects
+dir.create(
+  "results/r_objects",
+  recursive = TRUE,
+  showWarnings = FALSE
+)
+
+# Save the prepared DESeq2 data set for downstream scripts.
+saveRDS(
+  dds,
+  file = "results/r_objects/dds_prepared.rds"
+)
