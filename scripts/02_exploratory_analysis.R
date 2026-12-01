@@ -140,6 +140,9 @@ sample_heatmap <- pheatmap(
   fontsize_col = 6
 )
 
+# Quick note: Sample SRR7426846 has relatively large distance from
+# other samples in the heatmap
+
 # Save annotated sample-distance heatmap as a PDF
 ggsave(
   filename = "results/plots/sample_distance_heatmap.pdf",
@@ -148,4 +151,50 @@ ggsave(
   height = 12,
   units = "in",
   bg = "white"
+)
+
+# Investigate the flagged sample SRR7426846 by heatmap
+# Get the coordinates and data from the 500 gene PCA
+pca_data <- plotPCA(
+  vsd,
+  intgroup = "condition",
+  ntop = 500,
+  returnData = TRUE
+)
+
+# Select the PCA information for sample SRR7426846
+sample_6846 <- pca_data[
+  pca_data$name == "SRR7426846",
+  ,
+  drop = FALSE
+  ]
+
+# Highlight sample SRR7426846 on the PCA plot
+pca_6846 <- pca_plot +
+  geom_point(
+    data = sample_6846,
+    shape = 1,
+    color = "black",
+    size = 5,
+    stroke = 1,
+  ) +
+  geom_text(
+    data = sample_6846,
+    mapping = aes(label = name),
+    color = "black",
+    vjust = -1,
+    size = 3
+  )
+
+# SRR7426846 position on PCA is consistent with expectations
+# SRR7426846 will be retained in the analysis.
+
+# Save the highlighted PCA plot
+ggsave(
+  filename = "results/plots/pca_review_SRR7426846.png",
+  plot = pca_6846,
+  width = 7,
+  height = 5,
+  units = "in",
+  dpi = 300
 )
