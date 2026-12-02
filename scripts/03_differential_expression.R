@@ -152,3 +152,69 @@ plotMA(
   main = "ICM vs NF: Shrunken Estimates"
 )
 dev.off()
+
+# Get DCM vs ICM results, accounting for age and sex
+res_dcm_vs_icm <- results(
+  dds,
+  contrast = c("condition", "DCM", "ICM"),
+  alpha = 0.05
+)
+
+# Copy the fitted dataset for an ICM reference version
+dds_icm_ref <- dds
+
+# Set ICM as the reference condition in this copy
+dds_icm_ref$condition <- relevel(dds_icm_ref$condition, ref = "ICM")
+
+# Re estimate model coefficients using existing size factors
+dds_icm_ref <- nbinomWaldTest(dds_icm_ref)
+
+# Inspect
+resultsNames(dds_icm_ref)
+
+# Shrink DCM vs ICM fold changes while keeping the existing test results
+res_dcm_vs_icm_shrunk <- lfcShrink(
+  dds_icm_ref,
+  coef = "condition_DCM_vs_ICM",
+  res = res_dcm_vs_icm,
+  type = "apeglm"
+)
+
+# Save the original and shrunken DCM vs ICM results
+saveRDS(
+  res_dcm_vs_icm,
+  file = "results/r_objects/res_dcm_vs_icm.rds"
+)
+saveRDS(
+  res_dcm_vs_icm_shrunk,
+  file = "results/r_objects/res_dcm_vs_icm_shrunk.rds"
+)
+
+
+# Draw and save the MA plot with the original DCM vs ICM results
+pdf(
+  "results/plots/ma/ma_dcm_vs_icm_original.pdf",
+  width = 7,
+  height = 5
+)
+plotMA(
+  res_dcm_vs_icm,
+  alpha = 0.05,
+  ylim = c(-3, 3),
+  main = "DCM vs ICM: Original Estimates"
+)
+dev.off()
+
+# Draw and save the MA plot with the shrunk DCM vs ICM results
+pdf(
+  "results/plots/ma/ma_dcm_vs_icm_shrunk.pdf",
+  width = 7,
+  height = 5
+)
+plotMA(
+  res_dcm_vs_icm_shrunk,
+  alpha = 0.05,
+  ylim = c(-3, 3),
+  main = "DCM vs ICM: Shrunken Estimates"
+)
+dev.off()
