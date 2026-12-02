@@ -14,6 +14,22 @@ dim(dds)
 dds <- DESeq(dds)
 resultsNames(dds)
 
+# Create a directory for diagnostic figures
+dir.create(
+  "results/plots/diagnostics",
+  recursive = TRUE,
+  showWarnings = FALSE
+)
+
+# Draw and save the dispersion estimates plot
+pdf(
+  "results/plots/diagnostics/dispersion_fit.pdf",
+  width = 7,
+  height = 5
+)
+plotDispEsts(dds)
+dev.off()
+
 # Get DCM vs NF results, accounting for age and sex
 res_dcm_vs_nf <- results(
   dds,
