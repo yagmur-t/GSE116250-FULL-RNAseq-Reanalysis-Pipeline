@@ -72,7 +72,7 @@ dir.create(
   showWarnings = FALSE
   )
 
-# Save the MA plot with the originial DCM vs NF results
+# Save the MA plot with the original DCM vs NF results
 pdf(
   "results/plots/ma/ma_dcm_vs_nf_original.pdf",
   width = 7,
@@ -88,7 +88,7 @@ dev.off()
 
 # Save the MA plot with the shrunken DCM vs NF results
 pdf(
-  "results/plots/ma/ma_dcm_vs_nf_shurnk.pdf",
+  "results/plots/ma/ma_dcm_vs_nf_shrunk.pdf",
   width = 7,
   height = 5
 )
@@ -100,3 +100,55 @@ plotMA(
 )
 dev.off()
 
+# Get ICM vs NF results, accounting for age and sex
+res_icm_vs_nf <- results(
+  dds,
+  contrast = c("condition", "ICM", "NF"),
+  alpha = 0.05
+)
+
+# Shrink ICM vs NF fold changes while keeping the existing test results
+res_icm_vs_nf_shrunk <- lfcShrink(
+  dds,
+  coef = "condition_ICM_vs_NF",
+  res = res_icm_vs_nf,
+  type = "apeglm"
+)
+
+# Save the original and shrunken ICM vs NF results
+saveRDS(
+  res_icm_vs_nf,
+  file = "results/r_objects/res_icm_vs_nf.rds"
+)
+saveRDS(
+  res_icm_vs_nf_shrunk,
+  file = "results/r_objects/res_icm_vs_nf_shrunk.rds"
+)
+
+# Draw and save the MA plot with the original ICM vs NF results
+pdf(
+  "results/plots/ma/ma_icm_vs_nf_original.pdf",
+  width = 7,
+  height = 5
+)
+plotMA(
+  res_icm_vs_nf,
+  alpha = 0.05,
+  ylim = c(-3, 3),
+  main = "ICM vs NF: Original Estimates"
+)
+dev.off()
+
+# Draw and save the MA plot with the shrunken ICM vs NF results
+pdf(
+  "results/plots/ma/ma_icm_vs_nf_shrunk.pdf",
+  width = 7,
+  height = 5
+)
+plotMA(
+  res_icm_vs_nf_shrunk,
+  alpha = 0.05,
+  ylim = c(-3, 3),
+  main = "ICM vs NF: Shrunken Estimates"
+)
+dev.off()
