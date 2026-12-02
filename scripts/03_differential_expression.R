@@ -234,3 +234,61 @@ plotMA(
   main = "DCM vs ICM: Shrunken Estimates"
 )
 dev.off()
+
+# Identify expressed genes whose original Wald-test p-values are NA
+count_outlier_rows <- (
+  res_dcm_vs_nf$baseMean > 0 &
+  is.na(res_dcm_vs_nf$pvalue)
+)
+
+# Get gene IDs from those rows
+count_outliers <- rownames(res_dcm_vs_nf)[count_outliers]
+
+# Get Cook's distances matrix calculated during model fitting
+cooks_matrix <- assays(dds)[["cooks"]]
+
+# Get the first outlier gene's Cook's distance for every sample
+gene_cooks <- cooks_matrix[count_outliers[1], ]
+
+# Order samples from biggest to smallest influence
+gene_cooks_sorted <- sort(gene_cooks, decreasing = TRUE)
+
+# Inspect
+head(gene_cooks_sorted, n = 5)
+
+# Get normalized counts for the first flagged gene across all samples
+gene_normalized_counts <- counts(
+  dds,
+  normalized = TRUE
+)[count_outliers[1], ]
+
+# Inspect expression in two most influential samples
+gene_normalized_counts[c("SRR7426812", "SRR7426804")]
+
+# Inspect the metadata for the two samples with exceptionally high counts
+colData(dds)[
+  c("SRR7426812", "SRR7426804"),
+  c("condition", "age", "sex")
+]
+
+# Plot normalized expression for the first flagged gene across all conditions
+plotCounts(
+  dds,
+  gene = count_outliers[1],
+  intgroup = "condition",
+  normalized =  TRUE
+)
+
+# Draw and save the normalized expression for the first flagged gene
+pdf(
+  "results/plots/diagnostics/counts_ENSG00000225972.pdf",
+  width = 7,
+  height = 5
+)
+plotCounts(
+  dds,
+  gene = count_outliers[1],
+  intgroup = "condition",
+  normalized =  TRUE
+)
+dev.off()
