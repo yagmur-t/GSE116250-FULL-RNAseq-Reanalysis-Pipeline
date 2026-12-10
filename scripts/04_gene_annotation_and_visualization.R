@@ -1,0 +1,93 @@
+# Gene annotation and visualization
+
+library(DESeq2)
+
+# Load the saved Ensembl 115 gene annotation lookup
+gene_annotation <- read.csv(
+  "results/tables/gene_annotation_ensembl115.csv",
+  stringsAsFactors = FALSE
+)
+
+# Load the shrunken DCM vs NF results
+res_dcm_vs_nf_shrunk <- readRDS(
+  "results/r_objects/res_dcm_vs_nf_shrunk.rds"
+)
+
+# Get the Ensembl IDs for the retained genes
+result_gene_ids <- rownames(res_dcm_vs_nf_shrunk)
+
+# Find which gene IDs are absent from the annotation lookup
+missing_ids <- setdiff(
+  result_gene_ids,
+  gene_annotation$gene_id
+)
+
+length(missing_ids)
+
+# Locate teach gene's row in the annotation lookup
+annotation_rows <- match(
+  result_gene_ids,
+  gene_annotation$gene_id
+)
+
+# Convert the shrunk results into a data frame
+dcm_vs_nf_shrunk_annotated <- as.data.frame(res_dcm_vs_nf_shrunk)
+
+# Store Ensembl IDs as a column
+dcm_vs_nf_shrunk_annotated$gene_id <- result_gene_ids
+
+# Add gene symbols in the same order as the results
+dcm_vs_nf_shrunk_annotated$gene_name <-
+  gene_annotation$gene_name[annotation_rows]
+
+# Add gene biotypes in the same order as the results
+dcm_vs_nf_shrunk_annotated$gene_biotype <- 
+  gene_annotation$gene_biotype[annotation_rows]
+
+head(dcm_vs_nf_shrunk_annotated)
+
+# Load the shrunken ICM vs NF and DCM vs ICM results
+res_icm_vs_nf_shrunk <- readRDS(
+  "results/r_objects/res_icm_vs_nf_shrunk.rds"
+)
+res_dcm_vs_icm_shrunk <- readRDS(
+  "results/r_objects/res_dcm_vs_icm_shrunk.rds"
+)
+
+# Check that ICM vs NF and DCM vs ICM has the same gene IDs in the same order
+identical(result_gene_ids, rownames(res_icm_vs_nf_shrunk))
+identical(result_gene_ids, rownames(res_dcm_vs_icm_shrunk))
+
+# Annotate the shrunken ICM vs NF results using the shared mapping
+icm_vs_nf_shrunk_annotated <- as.data.frame(res_icm_vs_nf_shrunk)
+icm_vs_nf_shrunk_annotated$gene_id <- result_gene_ids
+icm_vs_nf_shrunk_annotated$gene_name <-
+  gene_annotation$gene_name[annotation_rows]
+icm_vs_nf_shrunk_annotated$gene_biotype <-
+  gene_annotation$gene_biotype[annotation_rows]
+
+# Annotate the shrunken DCM vs ICM results using the shared mapping
+dcm_vs_icm_shrunk_annotated <- as.data.frame(res_dcm_vs_icm_shrunk)
+dcm_vs_icm_shrunk_annotated$gene_id <- result_gene_ids
+dcm_vs_icm_shrunk_annotated$gene_name <-
+  gene_annotation$gene_name[annotation_rows]
+dcm_vs_icm_shrunk_annotated$gene_biotype <-
+  gene_annotation$gene_biotype[annotation_rows]
+
+# Save the annotated DCM vs NF, ICM vs NF and DCM vs ICM results
+write.csv(
+  dcm_vs_nf_shrunk_annotated,
+  file = "results/tables/dcm_vs_nf_shrunk_annotated.csv",
+  row.names = FALSE
+)
+write.csv(
+  icm_vs_nf_shrunk_annotated,
+  file = "results/tables/icm_vs_nf_shrunk_annotated.csv",
+  row.names = FALSE
+)
+write.csv(
+  dcm_vs_icm_shrunk_annotated,
+  file = "results/tables/dcm_vs_icm_shrunk_annotated.csv",
+  row.names = FALSE
+)
+
