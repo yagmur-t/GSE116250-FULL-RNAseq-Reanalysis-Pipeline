@@ -91,3 +91,80 @@ write.csv(
   row.names = FALSE
 )
 
+# Create plotting data containing genes with availbale p-adj values
+dcm_vs_nf_volcano_data <- dcm_vs_nf_shrunk_annotated[
+  !is.na(dcm_vs_nf_shrunk_annotated$padj),
+  ,
+  drop = FALSE
+]
+
+# Create a copy ordered from smallest to largers p-adj value
+dcm_vs_nf_ranked <- dcm_vs_nf_volcano_data[
+  order(dcm_vs_nf_volcano_data$padj),
+  ,
+  drop = FALSE
+]
+
+# Select 10 genes and the related columns for inspection
+dcm_vs_nf_label_candidates <- dcm_vs_nf_ranked[
+  1:10,
+  c("gene_id", "gene_name", "gene_biotype", "log2FoldChange", "padj"),
+  drop = FALSE
+]
+
+# Set volcano plot colors (consistent with MA plot colors)
+volcano_colors <- c(
+  "Not significant" = "grey60",
+  "Significant" = "blue"
+)
+
+# Assign each gene a category using existing FDR criteria
+dcm_vs_nf_volcano_status <- ifelse(
+  dcm_vs_nf_volcano_data$padj < 0.05,
+  "Significant",
+  "Not significant"
+)
+
+# Get each gene's color from the color palette
+dcm_vs_nf_volcano_colors <- volcano_colors[dcm_vs_nf_volcano_status]
+
+# Draw the DCM vs NF volcano plot using shrunk results and p-adj values
+volcano_dcm_vs_nf <- EnhancedVolcano::EnhancedVolcano(
+  dcm_vs_nf_volcano_data,
+  lab = dcm_vs_nf_volcano_data$gene_name,
+  x = "log2FoldChange",
+  y = "padj",
+  pCutoff = 0.05,
+  FCcutoff = 0,
+  colCustom = dcm_vs_nf_volcano_colors,
+  selectLab = dcm_vs_nf_label_candidates$gene_name,
+  drawConnectors = TRUE,
+  title = "DCM vs NF",
+  subtitle = "Labels: 10 smallest adjusted p-values",
+  xlab = "Shrunken log2 fold change",
+  ylab = "-log10(adjusted p-value)"
+)
+
+# Create a directory for the volcano plots
+dir.create("results/plots/volcano", showWarnings = FALSE)
+
+# Save the labeled DCM vs NF volcano plot as PDF
+ggplot2::ggsave(
+  filename = "results/plots/volcano/volcano_dcm_vs_nf.pdf",
+  plot = volcano_dcm_vs_nf,
+  width = 10,
+  height = 6,
+  units = "in",
+  bg = "white"
+)
+
+# Save the labeled DCM vs NF volcano plot as PNG
+ggplot2::ggsave(
+  filename = "results/plots/volcano/volcano_dcm_vs_nf.png",
+  plot = volcano_dcm_vs_nf,
+  width = 10,
+  height = 6,
+  units = "in",
+  dpi = 300,
+  bg = "white"
+)
