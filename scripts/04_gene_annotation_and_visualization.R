@@ -91,14 +91,14 @@ write.csv(
   row.names = FALSE
 )
 
-# Create plotting data containing genes with availbale p-adj values
+# Create plotting data containing genes with available p-adj values
 dcm_vs_nf_volcano_data <- dcm_vs_nf_shrunk_annotated[
   !is.na(dcm_vs_nf_shrunk_annotated$padj),
   ,
   drop = FALSE
 ]
 
-# Create a copy ordered from smallest to largers p-adj value
+# Create a copy ordered from smallest to largest p-adj value
 dcm_vs_nf_ranked <- dcm_vs_nf_volcano_data[
   order(dcm_vs_nf_volcano_data$padj),
   ,
@@ -162,6 +162,77 @@ ggplot2::ggsave(
 ggplot2::ggsave(
   filename = "results/plots/volcano/volcano_dcm_vs_nf.png",
   plot = volcano_dcm_vs_nf,
+  width = 10,
+  height = 6,
+  units = "in",
+  dpi = 300,
+  bg = "white"
+)
+
+# Create ICM vs NF plotting data containing genes with available p-adj values
+icm_vs_nf_volcano_data <- icm_vs_nf_shrunk_annotated[
+  !is.na(icm_vs_nf_shrunk_annotated$padj),
+  ,
+  drop = FALSE
+]
+
+# Create a copy ordered from smallest to largest p-adj value
+icm_vs_nf_ranked <- icm_vs_nf_volcano_data[
+  order(icm_vs_nf_volcano_data$padj),
+  ,
+  drop = FALSE
+]
+
+# elect 10 genes and the related columns for inspection
+icm_vs_nf_label_candidates <- icm_vs_nf_ranked[
+  1:10,
+  c("gene_id", "gene_name", "gene_biotype", "log2FoldChange", "padj"),
+  drop = FALSE
+]
+
+# Assign each gene a category using the same threshold as DCM vs NF
+icm_vs_nf_volcano_status <- ifelse(
+  icm_vs_nf_volcano_data$padj < 0.05,
+  "Significant",
+  "Not significant"
+)
+
+# Give each gene their colors using the existing shared volcano palette
+icm_vs_nf_volcano_colors <- volcano_colors[
+  icm_vs_nf_volcano_status
+]
+
+# Draw the ICM vs NF volcano plot using shrunk results and p-adj values
+volcano_icm_vs_nf <- EnhancedVolcano::EnhancedVolcano(
+  icm_vs_nf_volcano_data,
+  lab = icm_vs_nf_volcano_data$gene_name,
+  x = "log2FoldChange",
+  y = "padj",
+  pCutoff = 0.05,
+  FCcutoff = 0,
+  colCustom = icm_vs_nf_volcano_colors,
+  selectLab = icm_vs_nf_label_candidates$gene_name,
+  drawConnectors = TRUE,
+  title = "ICM vs NF",
+  subtitle = "Labels: 10 smallest adjusted p-values",
+  xlab = "Shrunken log2 fold change",
+  ylab = "-log10(adjusted p-value)"
+)
+
+# Save the labeled ICM vs NF volcano plot as PDF
+ggplot2::ggsave(
+  filename = "results/plots/volcano/volcano_icm_vs_nf.pdf",
+  plot = volcano_icm_vs_nf,
+  width = 10,
+  height = 6,
+  units = "in",
+  bg = "white"
+)
+
+# Save the labeled ICM vs NF volcano plot as PNG
+ggplot2::ggsave(
+  filename = "results/plots/volcano/volcano_icm_vs_nf.png",
+  plot = volcano_icm_vs_nf,
   width = 10,
   height = 6,
   units = "in",
