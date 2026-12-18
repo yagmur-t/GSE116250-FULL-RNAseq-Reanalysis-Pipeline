@@ -72,3 +72,98 @@ dcm_vs_nf_down_bp <- intersect(
   dcm_vs_nf_bp_background
 )
 
+# Get the GO ID and Ensembl ID columns for enrichment
+go_bp_gene_map <- dcm_vs_nf_bp_annotations[
+  ,
+  c("GOALL", "ENSEMBL"),
+  drop = FALSE
+]
+
+# Keep each unique GO-gene pair once
+go_bp_gene_map <- unique(go_bp_gene_map)
+
+# Get each GO ID from the BP mapping table
+go_bp_term_ids <- unique(go_bp_gene_map$GOALL)
+
+# Get the names associated with each GO ID
+go_bp_term_names <- AnnotationDbi::select(
+  GO.db::GO.db,
+  keys = go_bp_term_ids,
+  keytype = "GOID",
+  columns = "TERM"
+)
+
+# Test BP overrepresentation among genes with higher expression in DCM
+go_bp_dcm_vs_nf_up <- clusterProfiler::enricher(
+  gene = dcm_vs_nf_up_bp,
+  universe = dcm_vs_nf_bp_background,
+  TERM2GENE = go_bp_gene_map,
+  TERM2NAME = go_bp_term_names,
+  pAdjustMethod = "BH",
+  pvalueCutoff = 0.05,
+  qvalueCutoff = 1,
+  minGSSize = 10,
+  maxGSSize = 500
+)
+
+# Convert enrichment results into a data frame for inspection
+go_bp_dcm_vs_nf_up_table <- as.data.frame(go_bp_dcm_vs_nf_up)
+
+# Inspect the table
+nrow(go_bp_dcm_vs_nf_up_table)
+go_bp_dcm_vs_nf_up_table[
+  ,
+  c("ID", "Description", "GeneRatio", "BgRatio", "p.adjust", "Count"),
+  drop = FALSE
+]
+
+# Keep GO associations for the selected high expression genes
+dcm_vs_nf_up_go_map <- go_bp_gene_map[
+  go_bp_gene_map$ENSEMBL %in% dcm_vs_nf_up_bp,
+  ,
+  drop = FALSE
+]
+
+# Get selected genes related to extracellular matrix organization
+dcm_vs_nf_up_ecm <- dcm_vs_nf_up_go_map$ENSEMBL[
+  dcm_vs_nf_up_go_map$GOALL == "GO:0030198"
+]
+
+# Get selected genes related to extracellular structure organization
+dcm_vs_nf_up_structure <- dcm_vs_nf_up_go_map$ENSEMBL[
+  dcm_vs_nf_up_go_map$GOALL == "GO:0043062"
+]
+
+# Get selected genes related to external encapsulating structure organization
+dcm_vs_nf_up_encapsulating <- dcm_vs_nf_up_go_map$ENSEMBL[
+  dcm_vs_nf_up_go_map$GOALL == "GO:0045229"
+]
+
+# Confirm that each extracted set contains 82 genes
+length(dcm_vs_nf_up_ecm)
+length(dcm_vs_nf_up_structure)
+length(dcm_vs_nf_up_encapsulating)
+
+# Compare the ECM set with the other two
+setequal(dcm_vs_nf_up_ecm, dcm_vs_nf_up_structure)
+setequal(dcm_vs_nf_up_ecm, dcm_vs_nf_up_encapsulating)
+
+# Get selected genes related to postsynaptic actin cytoskeleton organization
+dcm_vs_nf_up_cytoskeleton <- dcm_vs_nf_up_go_map$ENSEMBL[
+  dcm_vs_nf_up_go_map$GOALL == "GO:0098974"
+]
+
+# Get the gene names and the related differential expression results
+dcm_vs_nf_up_cytoskeleton_table <- dcm_vs_nf_results[
+  dcm_vs_nf_results$gene_id %in% dcm_vs_nf_up_cytoskeleton,
+  c("gene_id", "gene_name", "baseMean", "log2FoldChange", "padj"),
+  drop = FALSE
+]
+
+# Get the gene names and related diff. expression results for the ECM gene set
+dcm_vs_nf_up_ecm_table <- dcm_vs_nf_results[
+  dcm_vs_nf_results$gene_id %in% dcm_vs_nf_up_ecm,
+  c("gene_id", "gene_name", "baseMean", "log2FoldChange", "padj"),
+  drop = FALSE
+]
+
