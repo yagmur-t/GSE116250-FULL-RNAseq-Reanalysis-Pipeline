@@ -2,77 +2,128 @@
 
 ## Project goal
 
-This project reanalyzes public RNA-seq data from human left ventricular
-tissue to investigate gene expression differences between non-failing
-(NF), dilated cardiomyopathy (DCM), and ischemic cardiomyopathy (ICM)
-samples. The main question is which findings from the original study can
-be reproduced using a newer reference annotation and analysis methods,
-while developing a reproducible workflow.
+This project reanalyzes public RNA-seq data from human left ventricular tissue
+to investigate gene expression differences between non-failing (NF), dilated
+cardiomyopathy (DCM), and ischemic cardiomyopathy (ICM) samples. The main
+question is which findings from the original study can be reproduced using a
+newer reference annotation and analysis methods, while developing a reproducible
+workflow.
 
-Snakemake handles processing from raw reads through quality control,
-alignment to GRCh38, and gene-level counting. Downstream analysis uses
-R scripts run in RStudio and includes exploratory analysis, differential
-expression, visualization, and planned pathway enrichment.
+Snakemake handles processing from raw reads through quality control, alignment
+to GRCh38, and gene-level counting. Downstream analysis uses R scripts run in
+RStudio and includes exploratory analysis, differential expression,
+visualization, and functional enrichment.
 
 ## Dataset
 
 [GSE116250](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE116250)
-contains 64 human left ventricular tissue samples from
-[Sweet et al. (2018)](https://doi.org/10.1186/s12864-018-5213-9).
-The study used poly(A)-enriched, stranded, single-end RNA sequencing
-on an Illumina HiSeq 2500.
+contains 64 human left ventricular tissue samples from [Sweet et al.
+(2018)](https://doi.org/10.1186/s12864-018-5213-9). The study used
+poly(A)-enriched, stranded, single-end RNA sequencing on an Illumina HiSeq 2500.
 
-| Group | Samples |
-|---|---:|
-| Non-failing (NF) | 14 |
-| Dilated cardiomyopathy (DCM) | 37 |
-| Ischemic cardiomyopathy (ICM) | 13 |
-| **Total** | **64** |
+| Group                         | Samples |
+|-------------------------------|--------:|
+| Non-failing (NF)              |      14 |
+| Dilated cardiomyopathy (DCM)  |      37 |
+| Ischemic cardiomyopathy (ICM) |      13 |
+| **Total**                     |  **64** |
 
 Sample SRR7426823 was retrieved in SRA lite format because of archive
-availability. Its simplified base quality scores limit interpretation.
-The sample was retained following review of the available QC results.
+availability at the time of downloading. Its simplified base quality scores
+limit interpretation. The sample was retained following review of the available
+QC results. See [NCBI's SRA format
+documentation](https://www.ncbi.nlm.nih.gov/sra/docs/sra-data-formats/)
 
 ## Current status
 
-**Upstream processing and gene counting are complete.** All 64 samples
-have been aligned to GRCh38, sorted, indexed, and counted with
-featureCounts using Ensembl release 115. All sorted BAMs passed
-basic integrity checks.
+**Upstream processing and gene counting are complete.** All 64 samples have been
+aligned to GRCh38, sorted, indexed, and counted with featureCounts using Ensembl
+release 115. All sorted BAMs passed basic integrity checks.
 
-The cohort-wide MultiQC report, alignment summaries, mitochondrial
-read fractions, and gene assignment summaries have been reviewed.
-Gene assignment ranged from 73.65–79.25% of input reads.
+The cohort-wide MultiQC report, alignment summaries, mitochondrial read
+fractions, and gene assignment summaries have been reviewed. Gene assignment
+ranged from 73.65–79.25% of input reads.
 
-**Downstream analysis is in progress.**
+**Differential expression analysis and its initial visualizations are complete.
+Functional enrichment and biological interpretation are in progress.**
+
 Completed work includes:
 
-- Sample metadata validation and correspondence to count matrix columns.
-- Nuclear focused dataset prepared. The 37 genes annotated on the mitochondrial
-chromosome are excluded from normalization and testing.
-- 19,121 genes with at least 10 counts in at least 13 samples are retained.
-- Size-factor estimation and variance stabilizing transformation for
-exploratory analysis.
-- PCA using 500, 1000 and 2000 most variable genes along with additional
-versions colored by age and sex.
-- Sample distance clustering with condition, sex and age annotations.
-- DESeq2 model fitting using '~age + sex +condition'
-- DCM vs NF, ICM vs NF and DCM vs ICM results exacted using a 5% false
-discovery rate.
-- Fold change shrinkage with apeglm and export of original and shrunk MA
-plots for each condition comparison.
+-   Sample metadata validation and matching to count matrix columns.
+-   Preparation of a count dataset excluding the 37 genes annotated on the
+    mitochondrial chromosome before normalization and testing.
+-   Retention of 19,121 genes with at least 10 counts in at least 13 samples.
+-   Size-factor estimation and variance stabilizing transformation.
+-   PCA using 500, 1000 and 2000 most variable genes, with additional plots
+    colored by age and sex.
+-   Sample distance clustering with condition, sex and age annotations.
+-   DESeq2 model fitting using '\~age + sex +condition', followed by DCM vs NF,
+    ICM vs NF and DCM vs ICM comparisons.
+-   Dispersion-fit review and Cook's distance diagnostics for 26 flagged genes,
+    including confirmation that the same genes were flagged across comparisons.
+    A heatmap of their Cook's distances, and selected gene vs sample inspections
+    are also included.
+-   Ensembl release 115 gene annotation and export of annotated differentional
+    expression tables.
+-   Fold change shrinkage with apeglm, original and shrunk MA plots, and labeled
+    volcano plots for all three comparisons.
 
-Ongoing work includes:
-- Count outlier review. Results flagged 26 genes as outliers. One as been
-examined using Cook's distances and normalized counts.
+All 64 samples remain included in the current analysis. Saved outputs are
+available in [results/tables](results/tables/) and
+[results/plots](results/plots/).
 
-The results are preliminary. Biological interpretation and pathway enrichment
-are not complete yet.
+## Preliminary Findings
+
+### Differential expression
+
+The following gene counts use a BH-adjusted p-value threshold of `<0.05`,
+applied separately within each comparison, without an additional minimum fold
+change requirement.
+
+| Comparison | Significant genes |
+|------------|------------------:|
+| DCM vs NF  |             7,933 |
+| ICM vs NF  |             7,848 |
+| DCM vs ICM |             1,372 |
+
+### Initial GO enrichment: higher expression in DCM vs NF
+
+GO Biological Process over-representation analysis has been completed for genes
+with higher expression in DCM than NF.
+
+After annotation matching, the analysis used **2,509 selected genes** and a
+**13,337 gene background**. GO terms associated with 10-500 background genes
+were considered, using clusterProfiler 4.20.0 and human annotations from
+org.Hs.eg.db 3.23.1.
+
+Four terms met the BH-adjusted p-value threshold of `<0.05`:
+
+-   Three related extracellular organization terms, each supported by the **same
+    82 genes**. Their adjusted p-values were approximately `1.0e-6`.
+-   Postsynaptic actin cytoskeleton organization, supported by **nine genes**.
+    Their adjusted p-values were approximately `0.0473`.
+
+The three extracellular terms share the same 82 gene set. Their contributing
+fenes include matrix components, processing enzymes, and signaling regulators.
+
+The [enrichment results](results/tables/go_bp_dcm_vs_nf_up.csv) and contributing
+gene tables have been saved. Enrichment indicates over-representation of
+annotations among selected genes. The biological interpretation is preliminary
+for the time being.
+
+Counts assigned to the `MIR145` are not interpreted as direct measurements of
+mature miR-145 abundance from these mRNA libraries. See [RNA-seq library
+preparation
+guidance](https://monashbioinformaticsplatform.github.io/RNAseq_workshop/library-preparation.html).
 
 ## Next steps
 
-- Summarize influential gene sample observations across 26 flagged genes.
-- Annotate gene IDs and examine differential expression results using Volcano
-plots.
-- Compare expression patterns and pathway enrichment across three conditions.
-- Compare findigns against the original publication.
+-   Complete GO enrichment for genes with lower expressions in DCM vs NF and for
+    both directions of the remaining comparisons.
+-   Plot enrichment visualizations and compare functional patters across
+    conditions.
+-   Continue gene level interpretation and document relevant measurement
+    limitations.
+-   Compare findings with the original publication while accounting for
+    differences in reference annotation, statistical methods, and selection
+    criteria.
