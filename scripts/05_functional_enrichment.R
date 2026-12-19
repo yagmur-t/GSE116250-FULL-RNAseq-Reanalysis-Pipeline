@@ -117,7 +117,7 @@ go_bp_dcm_vs_nf_up_table[
   drop = FALSE
 ]
 
-# Keep GO associations for the selected high expression genes
+# Keep GO associations for the selected high expression genes (DCM vs NF)
 dcm_vs_nf_up_go_map <- go_bp_gene_map[
   go_bp_gene_map$ENSEMBL %in% dcm_vs_nf_up_bp,
   ,
@@ -166,4 +166,122 @@ dcm_vs_nf_up_ecm_table <- dcm_vs_nf_results[
   c("gene_id", "gene_name", "baseMean", "log2FoldChange", "padj"),
   drop = FALSE
 ]
+
+# Save the DCM vs NF high expression GO BP enrichment results
+write.csv(
+  go_bp_dcm_vs_nf_up_table,
+  file = "results/tables/go_bp_dcm_vs_nf_up.csv",
+  row.names = FALSE
+)
+
+# Save the 9 cytoskeleton genes and their expression results
+write.csv(
+  dcm_vs_nf_up_cytoskeleton_table,
+  file = "results/tables/go_bp_dcm_vs_nf_up_cytoskeleton_genes.csv",
+  row.names = FALSE
+)
+
+# Save the 82 gene ECM set and its expression results
+write.csv(
+  dcm_vs_nf_up_ecm_table,
+  file = "results/tables/go_bp_dcm_vs_nf_up_ecm_genes.csv",
+  row.names = FALSE
+)
+
+# Save the enrichment object for later plotting and analysis
+saveRDS(
+  go_bp_dcm_vs_nf_up,
+  file = "results/r_objects/go_bp_dcm_vs_nf_up.rds"
+)
+
+# Test GO BP for genes expressed lower in DCM than NF, using the same settings
+go_bp_dcm_vs_nf_down <- clusterProfiler::enricher(
+  gene = dcm_vs_nf_down_bp,
+  universe = dcm_vs_nf_bp_background,
+  TERM2GENE = go_bp_gene_map,
+  TERM2NAME = go_bp_term_names,
+  pAdjustMethod = "BH",
+  pvalueCutoff = 0.05,
+  qvalueCutoff = 1,
+  minGSSize = 10,
+  maxGSSize = 500
+)
+
+# Convert the enrichment results into a data frame
+go_bp_dcm_vs_nf_down_table <- as.data.frame(go_bp_dcm_vs_nf_down)
+
+# Order the enrichment results from the smallest to largest p-adj value
+go_bp_dcm_nf_down_ranked <- go_bp_dcm_vs_nf_down_table[
+  order(go_bp_dcm_vs_nf_down_table$p.adjust),
+  ,
+  drop = FALSE
+]
+
+# Inspect the first 10 terms and their statistics
+go_bp_dcm_nf_down_ranked[
+  1:10,
+  c("ID", "Description", "GeneRatio", "BgRatio", "p.adjust", "Count"),
+  drop = FALSE
+]
+
+# Inspect the remaining entries
+go_bp_dcm_nf_down_ranked[
+  11:39,
+  c("ID", "Description", "GeneRatio", "BgRatio", "p.adjust", "Count"),
+  drop = FALSE
+]
+
+# Keep GO associations for the selected low expression genes (DCM vs NF)
+dcm_vs_nf_down_go_map <- go_bp_gene_map[
+  go_bp_gene_map$ENSEMBL %in% dcm_vs_nf_down_bp,
+  ,
+  drop = FALSE
+]
+
+# Get selected genes related to NADH dehydrogenase complex assembly
+dcm_vs_nf_down_nadh <- dcm_vs_nf_down_go_map$ENSEMBL[
+  dcm_vs_nf_down_go_map$GOALL == "GO:0010257"
+]
+
+# Get selected genes related to mitochondrial complex I assembly
+dcm_vs_nf_down_complex1 <- dcm_vs_nf_down_go_map$ENSEMBL[
+  dcm_vs_nf_down_go_map$GOALL == "GO:0032981"
+]
+
+# Check the number of genes in each set
+length(dcm_vs_nf_down_nadh)
+length(dcm_vs_nf_down_complex1)
+
+# Check whether both contain the same gene IDs
+setequal(
+  dcm_vs_nf_down_nadh,
+  dcm_vs_nf_down_complex1
+)
+
+# Get the differential expression results for the shared 19 gene set
+dcm_vs_nf_down_nadh_table <- dcm_vs_nf_results[
+  dcm_vs_nf_results$gene_id %in% dcm_vs_nf_down_nadh,
+  c("gene_id", "gene_name", "baseMean", "log2FoldChange", "padj"),
+  drop = FALSE
+]
+
+# Save the DCM vs NF low expression GO BP enrichment results
+write.csv(
+  go_bp_dcm_vs_nf_down_table,
+  file = "results/tables/go_bp_dcm_vs_nf_down.csv",
+  row.names = FALSE
+)
+
+# Save the shared 19 gene table (NADH & complex I)
+write.csv(
+  dcm_vs_nf_down_nadh_table,
+  file = "results/tables/go_bp_dcm_vs_nf_down_nadh_genes.csv",
+  row.names = FALSE
+)
+
+# Save the enrichment object for later plotting and analysis
+saveRDS(
+  go_bp_dcm_vs_nf_down,
+  file = "results/r_objects/go_bp_dcm_vs_nf_down.rds"
+)
 
