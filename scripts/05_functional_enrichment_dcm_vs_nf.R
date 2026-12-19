@@ -1,4 +1,4 @@
-# Functional Enrichment
+# Functional Enrichment: DCM vs NF
 
 library(clusterProfiler)
 library(org.Hs.eg.db)
@@ -284,4 +284,3 @@ saveRDS(
   go_bp_dcm_vs_nf_down,
   file = "results/r_objects/go_bp_dcm_vs_nf_down.rds"
 )
-
