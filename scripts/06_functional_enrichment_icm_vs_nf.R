@@ -1,0 +1,127 @@
+# Functional Enrichment: ICM vs NF
+
+library(clusterProfiler)
+library(org.Hs.eg.db)
+
+# Read the annotated ICM vs NF results (shrunk)
+icm_vs_nf_results <- read.csv(
+  "results/tables/icm_vs_nf_shrunk_annotated.csv",
+  stringsAsFactors = FALSE,
+  check.names = FALSE
+)
+
+dim(icm_vs_nf_results)
+
+# Keep the genes with an available p-adj value
+icm_vs_nf_eligible <- icm_vs_nf_results[
+  !is.na(icm_vs_nf_results$padj),
+  ,
+  drop = FALSE
+]
+
+# Store eligible gene IDs
+icm_vs_nf_background <- icm_vs_nf_eligible$gene_id
+
+# Select significant genes using the existing p-adj threshold (<0.05)
+icm_vs_nf_significant <- icm_vs_nf_eligible[
+  icm_vs_nf_eligible$padj < 0.05,
+  ,
+  drop = FALSE
+]
+
+# Get gene IDs of significant genes with higher expression in ICM than NF
+icm_vs_nf_up <- icm_vs_nf_significant$gene_id[
+  icm_vs_nf_significant$log2FoldChange > 0
+]
+
+# Get gene IDs of significant genes with lower expression in ICM than NF
+icm_vs_nf_down <- icm_vs_nf_significant$gene_id[
+  icm_vs_nf_significant$log2FoldChange < 0
+]
+
+# Get GO annotations related to the background genes Ensembl IDs
+icm_vs_nf_go_annotations <- AnnotationDbi::select(
+  org.Hs.eg.db,
+  keys = icm_vs_nf_background,
+  keytype = "ENSEMBL",
+  columns = c("GOALL", "ONTOLOGYALL")
+)
+
+# Keep rows with an available Biological Process (BP) annotation
+icm_vs_nf_bp_annotations <- icm_vs_nf_go_annotations[
+  !is.na(icm_vs_nf_go_annotations$ONTOLOGYALL) &
+    icm_vs_nf_go_annotations$ONTOLOGYALL == "BP",
+  ,
+  drop = FALSE
+]
+
+# Store each BP annotated background gene ID only once
+icm_vs_nf_bp_background <- unique(
+  icm_vs_nf_bp_annotations$ENSEMBL
+)
+
+# Keep higher expression genes that have BP annotation
+icm_vs_nf_up_bp <- intersect(
+  icm_vs_nf_up,
+  icm_vs_nf_bp_background
+)
+
+# Keep lower expression genes that have BP annotation
+icm_vs_nf_down_bp <- intersect(
+  icm_vs_nf_down,
+  icm_vs_nf_bp_background
+)
+
+# Get the GO ID and Ensembl ID columns for enrichment
+go_bp_gene_map <- icm_vs_nf_bp_annotations[
+  ,
+  c("GOALL", "ENSEMBL"),
+  drop = FALSE
+]
+
+# Keep each unique GO-gene pair once
+go_bp_gene_map <- unique(go_bp_gene_map)
+
+# Get each GO ID from the BP mapping table
+go_bp_term_ids <- unique(go_bp_gene_map$GOALL)
+
+# Get the names associated with each GO ID
+go_bp_term_names <- AnnotationDbi::select(
+  GO.db::GO.db,
+  keys = go_bp_term_ids,
+  keytype = "GOID",
+  columns = "TERM"
+)
+
+# Test BP overrepresentation among genes with higher expression in ICM
+go_bp_icm_vs_nf_up <- clusterProfiler::enricher(
+  gene = icm_vs_nf_up_bp,
+  universe = icm_vs_nf_bp_background,
+  TERM2GENE = go_bp_gene_map,
+  TERM2NAME = go_bp_term_names,
+  pAdjustMethod = "BH",
+  pvalueCutoff = 0.05,
+  qvalueCutoff = 1,
+  minGSSize = 10,
+  maxGSSize = 500
+)
+
+# Convert enrichment results into a data frame for inspection
+go_bp_icm_vs_nf_up_table <- as.data.frame(go_bp_icm_vs_nf_up)
+
+# Inspect the table
+nrow(go_bp_icm_vs_nf_up_table)
+
+# Order the enrichment results from the smallest to largest p-adj value
+go_bp_icm_vs_nf_up_ranked <- go_bp_icm_vs_nf_up_table[
+  order(go_bp_icm_vs_nf_up_table$p.adjust),
+  ,
+  drop = FALSE
+]
+
+# Inspect the first 10 terms and their statistics
+go_bp_icm_vs_nf_up_ranked[
+  1:10,
+  c("ID", "Description", "GeneRatio", "BgRatio", "p.adjust", "Count"),
+  drop = FALSE
+]
