@@ -222,3 +222,23 @@ go_bp_icm_vs_nf_down_ranked[
   c("ID", "Description", "GeneRatio", "BgRatio", "p.adjust", "Count"),
   drop = FALSE
 ]
+
+# Inspect the remaining entries
+go_bp_icm_vs_nf_down_ranked[
+  11:nrow(go_bp_icm_vs_nf_down_ranked),
+  c("ID", "Description", "GeneRatio", "BgRatio", "p.adjust", "Count"),
+  drop = FALSE
+]
+
+# Save the ICM vs NF low expression GO BP enrichment results
+write.csv(
+  go_bp_icm_vs_nf_down_table,
+  file = "results/tables/go_bp_icm_vs_nf_down.csv",
+  row.names = FALSE
+)
+
+# Save the enrichment object for later plotting and analysis
+saveRDS(
+  go_bp_icm_vs_nf_down,
+  file = "results/r_objects/go_bp_icm_vs_nf_down.rds"
+)
