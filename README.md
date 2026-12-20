@@ -45,7 +45,9 @@ fractions, and gene assignment summaries have been reviewed. Gene assignment
 ranged from 73.65–79.25% of input reads.
 
 **Differential expression analysis and its initial visualizations are complete.
-Functional enrichment and biological interpretation are in progress.**
+GO Biological Process over-representation tests are complete for both directions
+of all three comparisons. Enrichment visualization, cross-comparison review, and
+biological interpretation are in progress.**
 
 Completed work includes:
 
@@ -67,6 +69,8 @@ Completed work includes:
     expression tables.
 -   Fold change shrinkage with apeglm, original and shrunk MA plots, and labeled
     volcano plots for all three comparisons.
+-   GO Biological Process over-representation tests for genes expressed higher
+    and lower in DCM vs NF, ICM vs NF and DCM vs ICM.
 
 All 64 samples remain included in the current analysis. Saved outputs are
 available in [results/tables](results/tables/) and
@@ -85,6 +89,39 @@ change requirement.
 | DCM vs NF  |             7,933 |
 | ICM vs NF  |             7,848 |
 | DCM vs ICM |             1,372 |
+
+### GO enrichment across comparisons
+
+GO Biological Process over-representation tests were performed separately for
+genes expressed higher and lower in each comparison. Tests used a 5% BH-adjusted
+p-value threshold and considered terms associated with 10-500 background genes.
+
+Backgrounds were prepared separately from genes with available adjusted p-values
+and BP annotations. They contained 13,337 genes for DCM vs NF and ICM vs NF, and
+13,084 genes for DCM vs ICM.
+
+| Comparison | Higher expression | Lower expression |
+|------------|------------------:|-----------------:|
+| DCM vs NF  |                 4 |               39 |
+| ICM vs NF  |               425 |               65 |
+| DCM vs ICM |                 0 |              679 |
+
+Counts are the reported GO terms. Expression directions refer to the first named
+group vs the second. Zero indicates that no terms passed the reporting criteria
+for that direction.
+
+Initial review showed mitochondrial and chromosome-related terms among genes
+expressed lower in DCM and ICM than NF. Immune-related terms were among genes
+expressed higher in ICM than NF and among genes expressed higher in ICM than
+DCM.
+
+Selected gene sets were inspected to assess annotation overlap and examine
+contributing differential-expression results. These included extracellular and
+complex-assembly terms in DCM vs NF, and adaptive immune response and T cell
+activation terms in ICM vs NF.
+
+The complete reported enrichment results have been saved. Biological
+interpretation remains preliminary.
 
 ### Initial GO enrichment: higher expression in DCM vs NF
 
@@ -118,8 +155,6 @@ guidance](https://monashbioinformaticsplatform.github.io/RNAseq_workshop/library
 
 ## Next steps
 
--   Complete GO enrichment for genes with lower expressions in DCM vs NF and for
-    both directions of the remaining comparisons.
 -   Plot enrichment visualizations and compare functional patters across
     conditions.
 -   Continue gene level interpretation and document relevant measurement
