@@ -156,3 +156,17 @@ go_bp_dcm_vs_icm_down_ranked[
   c("ID", "Description", "GeneRatio", "BgRatio", "p.adjust", "Count"),
   drop = FALSE
 ]
+
+
+# Save the DCM vs ICM low expression GO BP enrichment results
+write.csv(
+  go_bp_dcm_vs_icm_down_table,
+  file = "results/tables/go_bp_dcm_vs_icm_down.csv",
+  row.names = FALSE
+)
+
+# Save the enrichment object for later plotting and analysis
+saveRDS(
+  go_bp_dcm_vs_icm_down,
+  file = "results/r_objects/go_bp_dcm_vs_icm_down.rds"
+)
