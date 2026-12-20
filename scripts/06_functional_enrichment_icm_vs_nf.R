@@ -125,3 +125,67 @@ go_bp_icm_vs_nf_up_ranked[
   c("ID", "Description", "GeneRatio", "BgRatio", "p.adjust", "Count"),
   drop = FALSE
 ]
+
+# Keep GO associations for the selected high expression genes (ICM vs NF)
+icm_vs_nf_up_go_map <- go_bp_gene_map[
+  go_bp_gene_map$ENSEMBL %in% icm_vs_nf_up_bp,
+  ,
+  drop = FALSE
+]
+
+# Get selected genes related to adaptive immune response
+icm_vs_nf_up_adaptive_immune <- icm_vs_nf_up_go_map$ENSEMBL[
+  icm_vs_nf_up_go_map$GOALL == "GO:0002250"
+]
+
+# Get selected genes related to T cell activation
+icm_vs_nf_up_t_cell <- icm_vs_nf_up_go_map$ENSEMBL[
+  icm_vs_nf_up_go_map$GOALL == "GO:0042110"
+]
+
+# Get selected genes shared by the two terms
+icm_vs_nf_up_immune_overlap <- intersect(
+  icm_vs_nf_up_adaptive_immune,
+  icm_vs_nf_up_t_cell
+)
+
+# Get gene names and related expression results for the adaptive immune set
+icm_vs_nf_up_adaptive_immune_table <- icm_vs_nf_results[
+  icm_vs_nf_results$gene_id %in% icm_vs_nf_up_adaptive_immune,
+  c("gene_id", "gene_name", "baseMean", "log2FoldChange", "padj"),
+  drop = FALSE
+]
+
+# Get gene names and related expression results for the T cell set
+icm_vs_nf_up_t_cell_table <- icm_vs_nf_results[
+  icm_vs_nf_results$gene_id %in% icm_vs_nf_up_t_cell,
+  c("gene_id", "gene_name", "baseMean", "log2FoldChange", "padj"),
+  drop = FALSE
+]
+
+# Save the ICM vs NF high expression GO BP enrichment results
+write.csv(
+  go_bp_icm_vs_nf_up_table,
+  file = "results/tables/go_bp_icm_vs_nf_up.csv",
+  row.names = FALSE
+)
+
+# Save the adaptive immune genes and their expression results
+write.csv(
+  icm_vs_nf_up_adaptive_immune_table,
+  file = "results/tables/go_bp_icm_vs_nf_up_adaptive_immune_genes.csv",
+  row.names = FALSE
+)
+
+# Save the T cell genes and their expression results
+write.csv(
+  icm_vs_nf_up_t_cell_table,
+  file = "results/tables/go_bp_icm_vs_nf_up_t_cell_genes.csv",
+  row.names = FALSE
+)
+
+# Save the enrichment object for later plotting and analysis
+saveRDS(
+  go_bp_icm_vs_nf_up,
+  file = "results/r_objects/go_bp_icm_vs_nf_up.rds"
+)
