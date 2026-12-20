@@ -189,3 +189,36 @@ saveRDS(
   go_bp_icm_vs_nf_up,
   file = "results/r_objects/go_bp_icm_vs_nf_up.rds"
 )
+
+# Test GO BP for genes expressed lower in ICM than NF, using the same settings
+go_bp_icm_vs_nf_down <- clusterProfiler::enricher(
+  gene = icm_vs_nf_down_bp,
+  universe = icm_vs_nf_bp_background,
+  TERM2GENE = go_bp_gene_map,
+  TERM2NAME = go_bp_term_names,
+  pAdjustMethod = "BH",
+  pvalueCutoff = 0.05,
+  qvalueCutoff = 1,
+  minGSSize = 10,
+  maxGSSize = 500
+)
+
+# Convert the enrichment results into a data frame
+go_bp_icm_vs_nf_down_table <- as.data.frame(go_bp_icm_vs_nf_down)
+
+# Inspect the table
+nrow(go_bp_icm_vs_nf_down_table)
+
+# Order the enrichment results from the smallest to largest p-adj value
+go_bp_icm_vs_nf_down_ranked <- go_bp_icm_vs_nf_down_table[
+  order(go_bp_icm_vs_nf_down_table$p.adjust),
+  ,
+  drop = FALSE
+]
+
+# Inspect the first 10 terms and their statistics
+go_bp_icm_vs_nf_down_ranked[
+  1:10,
+  c("ID", "Description", "GeneRatio", "BgRatio", "p.adjust", "Count"),
+  drop = FALSE
+]
