@@ -249,3 +249,71 @@ ggsave(
   units = "in",
   dpi = 300
 )
+
+# No DCM vs ICM higher expression dotplot is created because no GO BP terms
+# passed the enrichment reporting criteria for that direction.
+
+# Get the DCM vs ICM lower expression object
+go_bp_dcm_vs_icm_down <- readRDS(
+  "results/r_objects/go_bp_dcm_vs_icm_down.rds"
+)
+
+# Convert it into a data frame
+go_bp_dcm_vs_icm_down_table <- as.data.frame(go_bp_dcm_vs_icm_down)
+
+# Inspect the table
+nrow(go_bp_dcm_vs_icm_down_table)
+
+# Order the table from smallest to largest p-adj value
+go_bp_dcm_vs_icm_down_ranked <- go_bp_dcm_vs_icm_down_table[
+  order(go_bp_dcm_vs_icm_down_table$p.adjust),
+  ,
+  drop = FALSE
+]
+
+# Inspect the 10 terms with the smallest p-adj values
+head(
+  go_bp_dcm_vs_icm_down_ranked[
+    ,
+    c("ID", "Description", "GeneRatio", "Count", "p.adjust"),
+    drop = FALSE
+  ],
+  n = 10
+)
+
+# Select the 10 GO terms with the smallest p-adj values
+go_bp_dcm_vs_icm_down_plot_terms <- head(
+  go_bp_dcm_vs_icm_down_ranked$Description,
+  n = 10
+)
+
+# Plot the DCM vs ICM lower expression GO BP dotplot
+go_bp_dcm_vs_icm_down_dotplot <- enrichplot::dotplot(
+  go_bp_dcm_vs_icm_down,
+  x = "GeneRatio",
+  color = "p.adjust",
+  size = "Count",
+  showCategory = go_bp_dcm_vs_icm_down_plot_terms,
+  font.size = 10,
+  label_format = 40,
+  title = "GO BP: lower expression in DCM than ICM"
+)
+
+# Save the DCM vs ICM lower expression GO BP dotplot as a PDF
+ggsave(
+  filename = "results/plots/go_bp_dcm_vs_icm_down_dotplot.pdf",
+  plot = go_bp_dcm_vs_icm_down_dotplot,
+  width = 10,
+  height = 7,
+  units = "in"
+)
+
+# Save the DCM vs ICM lower expression GO BP dotplot as a PNG
+ggsave(
+  filename = "results/plots/go_bp_dcm_vs_icm_down_dotplot.png",
+  plot = go_bp_dcm_vs_icm_down_dotplot,
+  width = 10,
+  height = 7,
+  units = "in",
+  dpi = 300
+)
