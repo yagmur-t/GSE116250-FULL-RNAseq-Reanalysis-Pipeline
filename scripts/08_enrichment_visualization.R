@@ -184,3 +184,68 @@ ggsave(
   units = "in",
   dpi = 300
 )
+
+# Get the ICM vs NF lower expression object
+go_bp_icm_vs_nf_down <- readRDS(
+  "results/r_objects/go_bp_icm_vs_nf_down.rds"
+)
+
+# Convert it into a data frame
+go_bp_icm_vs_nf_down_table <- as.data.frame(go_bp_icm_vs_nf_down)
+
+# Check the table
+nrow(go_bp_icm_vs_nf_down_table)
+
+# Order the table from smallest to largest p-adj value
+go_bp_icm_vs_nf_down_ranked <- go_bp_icm_vs_nf_down_table[
+  order(go_bp_icm_vs_nf_down_table$p.adjust),
+  ,
+  drop = FALSE
+]
+
+# Inspect the 10 terms with the smallest p-adj values
+head(
+  go_bp_icm_vs_nf_down_ranked[
+    ,
+    c("ID", "Description", "GeneRatio", "Count", "p.adjust"),
+    drop = FALSE
+  ],
+  n = 10
+)
+
+# Select the top 10 GO terms with the smallest p-adj values
+go_bp_icm_vs_nf_down_plot_terms <- head(
+  go_bp_icm_vs_nf_down_ranked$Description,
+  n = 10
+)
+
+# Plot the ICM vs NF higher expression GO BP dotplot
+go_bp_icm_vs_nf_down_dotplot <- enrichplot::dotplot(
+  go_bp_icm_vs_nf_down,
+  x = "GeneRatio",
+  color = "p.adjust",
+  size = "Count",
+  showCategory = go_bp_icm_vs_nf_down_plot_terms,
+  font.size = 10,
+  label_format = 40,
+  title = "GO BP: Lower expression in ICM than NF"
+)
+
+# Save the ICM vs NF lower expression GO BP dotplot as a PDF
+ggsave(
+  filename = "results/plots/go_bp_icm_vs_nf_down_dotplot.pdf",
+  plot = go_bp_icm_vs_nf_down_dotplot,
+  width = 10,
+  height = 7,
+  units = "in"
+)
+
+# Save the ICM vs NF lower expression GO BP dotplot as a PNG
+ggsave(
+  filename = "results/plots/go_bp_icm_vs_nf_down_dotplot.png",
+  plot = go_bp_icm_vs_nf_down_dotplot,
+  width = 10,
+  height = 7,
+  units = "in",
+  dpi = 300
+)
